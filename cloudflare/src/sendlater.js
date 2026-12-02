@@ -21,6 +21,7 @@ import { now, shortCode, randomToken } from "./util.js";
 import { ensureGoogleSchema, accessToken, gmail } from "./google.js";
 import { rewrite, b64urlToBin, binToB64url } from "./sentcopy.js";
 import { alertStmt } from "./tracking.js";
+import { cleanPlan, startRetry } from "./retry.js";
 
 const PER_RUN = 20;          // drafts sent per scheduled run (Cloudflare allows ~50 subrequests)
 const STALE = 600;           // a "sending" claim older than this was interrupted
@@ -173,10 +174,10 @@ async function trackDraft(env, token, uid, base, r) {
     if (!email) return { to: r.to_addr, error: "no MailSpy pixel in this draft" };
     const codes = new Map();
     const res = linkRaw(raw, base, u => { if (!codes.has(u)) codes.set(u, shortCode(7)); return base.replace(/\/$/, "") + "/" + codes.get(u); });
-    if (!res.changed && raw === b64urlToBin(d.message.raw)) return { to: r.to_addr, links: 0 };
+    if (!res.changed && raw === b64urlToBin(d.message.raw)) return { to: r.to_addr, links: 0, emailId: email.id };
     if (codes.size) await env.DB.batch([...codes].map(([u, c]) => env.DB.prepare("INSERT INTO links(email_id,token,url) VALUES(?,?,?)").bind(email.id, c, u)));
     await gmail(token, `/drafts/${r.draft_id}`, { method: "PUT", body: JSON.stringify({ id: r.draft_id, message: { raw: binToB64url(res.raw), threadId: d.message.threadId } }) });
-    return { to: r.to_addr, links: codes.size, urls: [...codes.keys()] };
+    return { to: r.to_addr, links: codes.size, urls: [...codes.keys()], emailId: email.id };
   } catch (e) { return { to: r.to_addr, error: String(e.message || e).slice(0, 200) }; }
 }
 
@@ -186,8 +187,10 @@ async function trackDraft(env, token, uid, base, r) {
 // (open pixel + links, see trackDraft), so nothing goes out untracked because the
 // separate "track links" step was forgotten. That costs Gmail calls, so at most
 // PER_QUEUE addresses per request; the rest come back as errors to send again.
+// tries: { "<address>": { cands: [that address, next guess, ...], name } } turns on
+// auto-try (retry.js) for that draft: if it bounces, the next guess gets the same email.
 const PER_QUEUE = 10;
-export async function queueDrafts(env, cfg, uid, to, at, base) {
+export async function queueDrafts(env, cfg, uid, to, at, base, tries = {}) {
   await ensureSendSchema(env.DB);
   if (!(Number(at) > now())) return { error: "Pick a time in the future." };
   const token = await tokenFor(env, cfg, uid);
@@ -211,6 +214,8 @@ export async function queueDrafts(env, cfg, uid, to, at, base) {
       if (base) {
         const tr = await trackDraft(env, token, uid, base, { draft_id: found[0].id, to_addr: addr, subject: found[0].subject, send_at: Math.floor(at) });
         if (tr.error) row.tracking_error = tr.error; else row.tracked = true;
+        const plan = tr.emailId && tries && cleanPlan({ to: addr, retry: tries[addr] });
+        if (plan) { await startRetry(env.DB, tr.emailId, plan, Math.floor(at)); row.auto_try = plan.cands; }
       }
       out.push(row);
     } catch (e) { out.push({ to: addr, error: String(e.message || e).slice(0, 200) }); }

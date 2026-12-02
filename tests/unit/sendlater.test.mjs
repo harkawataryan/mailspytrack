@@ -201,6 +201,12 @@ await SL.queueDrafts(env, cfg, 1, ["uma@new.com"], at + 9999, "https://go.aryanh
 check("queue with base again: no second email, no new links", sqlite.prepare("SELECT COUNT(*) n FROM emails WHERE to_addr='uma@new.com'").get().n === 1 && sqlite.prepare("SELECT COUNT(*) n FROM links WHERE email_id=?").get(uma[0].id).n === 1, "");
 const many = await SL.queueDrafts(env, cfg, 1, Array.from({ length: 12 }, (_, i) => `x${i}@many.com`), at, "https://go.aryanh.dev");
 check("queue with base: over 10 addresses, the rest are refused, not dropped", many.results.length === 12 && /at most 10/.test(many.results[11].error), many.results.slice(-2));
+drafts.set("d12", { to: "vic.lee@try.com", raw: NRAW.replace(/noa@new.com/g, "vic.lee@try.com") });
+const qt = await SL.queueDrafts(env, cfg, 1, ["vic.lee@try.com"], at + 9999, "https://go.aryanh.dev", { "vic.lee@try.com": { cands: ["vic.lee@try.com", "viclee@try.com", "vlee@try.com"], name: "Vic Lee" } });
+const vic = sqlite.prepare("SELECT retry_json FROM emails WHERE to_addr='vic.lee@try.com'").get();
+const vr = vic && JSON.parse(vic.retry_json || "null");
+check("queue with tries: auto-try starts at the send time with every guess", qt.results[0].auto_try.length === 3 && vr && vr.cands[1] === "viclee@try.com" && vr.at === Math.floor(at + 9999) && vr.state === "watching" && vr.name === "Vic Lee", [qt, vr]);
+check("queue without tries: no auto-try", sqlite.prepare("SELECT retry_json FROM emails WHERE to_addr='uma@new.com'").get().retry_json == null, "");
 
 // ---- draftMime: a new draft (text + HTML + copied PDF) that the rest of Send later can work on
 const PDFBIN = atob(PDF);
