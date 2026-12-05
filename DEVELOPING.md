@@ -2,7 +2,7 @@
 
 ## Layout
 - `cloudflare/` – the Worker: dashboard, tracking, Gmail labels/auto-try (Google API), finder, templates.
-  - `src/index.js` routes, `src/views.js` all HTML, `src/tracking.js` opens/clicks/alerts,
+  - `src/index.js` routes, `src/views/` the HTML, one module per page (gathered by `src/views.js`), `src/tracking.js` opens/clicks/alerts,
     `src/google.js` Google sign-in + Gmail checkmarks, `src/auto-try.js` auto-try,
     `src/sent-copy.js` takes the tracking image out of your own Sent copy,
     `src/finder.js` email finder, `src/templates.js`, `src/prefs.js` per-user settings.
@@ -31,5 +31,5 @@
   Cloudflare D1 also has point-in-time restore ("Time Travel"):
   `npx wrangler d1 time-travel info mailspy`, then `... restore mailspy --timestamp=<unix>`
   (overwrites the database: back up first).
-- **Privacy policy** (`privacyPage` in `src/views.js`) must say what MailSpy does with Gmail
+- **Privacy policy** (`privacyPage` in `src/views/privacy.js`) must say what MailSpy does with Gmail
   access. Update it whenever Gmail usage changes (Google requires it).
