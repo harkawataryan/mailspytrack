@@ -1,0 +1,43 @@
+# Runs the unit tests on every push and pull request, and checks that the
+# extension's scripts parse. No secrets needed: the tests use Node's built-in
+# SQLite in place of Cloudflare D1, and fake Google/Gmail.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+
+      - name: Install
+        run: npm ci
+        working-directory: cloudflare
+
+      - name: Unit tests
+        run: npm test
+        working-directory: cloudflare
+
+      - name: Extension scripts parse
+        run: |
+          for f in $(find extension -name "*.js" -not -name "*.min.js"); do node --check "$f"; done
+          node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json','utf8'))"
