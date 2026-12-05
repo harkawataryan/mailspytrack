@@ -1,7 +1,7 @@
-// Dashboard search/filters and CSV (cloudflare/src/lists.js) on node:sqlite.
+// Dashboard search/filters and CSV (cloudflare/src/email-list.js) on node:sqlite.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-const L = await import(new URL("../../cloudflare/src/lists.js", import.meta.url).href);
+const L = await import(new URL("../../cloudflare/src/email-list.js", import.meta.url).href);
 
 let results = [];
 const check = (n, c, d) => { results.push(!!c); console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : "  [" + JSON.stringify(d) + "]")); };

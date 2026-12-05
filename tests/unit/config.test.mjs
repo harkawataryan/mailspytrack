@@ -48,7 +48,7 @@ check("manifest: sign-in page matcher moved, site.js loads first everywhere", m.
 const t = readFileSync(join(dir, "cloudflare", "wrangler.toml"), "utf8");
 check("wrangler.toml: routes, TRACK_URL, ids", t.includes('{ pattern = "track.example.org", custom_domain = true }') && t.includes('{ pattern = "t.example.org", custom_domain = true }')
   && /TRACK_URL = "https:\/\/t\.example\.org"/.test(t) && t.includes(friend.cloudflare.databaseId) && t.includes(friend.cloudflare.kvId) && /EXTENSION_URL = ""/.test(t), t.slice(0, 600));
-check("every extension script reads the address from site.js", ["config.js", "content.js", "finder-ui.js", "gmail-button.js", "gmail-checks.js", "gmail-compose.js", "site-link.js"]
+check("every extension script reads the address from site.js", ["config.js", "gmail-tracking.js", "finder-ui.js", "gmail-button.js", "gmail-checks.js", "gmail-compose.js", "sign-in-link.js"]
   .every(f => /MAILSPY_APP|MAILSPY_TRACK/.test(readFileSync(join(dir, "extension", f), "utf8"))), "");
 const twice = C.applyToml(t, cfg);
 check("applying again changes nothing", twice === t, "");

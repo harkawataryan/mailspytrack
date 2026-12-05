@@ -26,7 +26,7 @@ const SCANNER_HINTS = [
 // the message yourself (reported by the Gmail extension). Apple Mail's proxy
 // is different: it fetches whether or not anyone reads (see isAppleProxy).
 // Your own views on other devices (the Gmail phone app) never reach the
-// pixel at all once the tracking is taken out of your Sent copy (sentcopy.js).
+// pixel at all once the tracking is taken out of your Sent copy (sent-copy.js).
 const SELF_WINDOW = 20;   // seconds after a self-view during which opens are yours
 const SELF_LOOKBACK = 12; // seconds before a self-view to re-flag as yours (less than ALERT_SETTLE)
 

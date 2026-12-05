@@ -24,7 +24,7 @@ export function defaultPrefs(cfg) {
     show_automated: false,
     allow_downloads: true,
     pdf_tiles: false,                           // on: PDFs attached in Gmail are sent as tracked link tiles; off: normal attachments
-    hide_sent_pixel: true,                      // with Gmail connected: your Sent copy gets the tracking image taken out (sentcopy.js)
+    hide_sent_pixel: true,                      // with Gmail connected: your Sent copy gets the tracking image taken out (sent-copy.js)
     btn_find: true,                             // Gmail compose: "Find email" link next to Cc/Bcc
     btn_templates: true,                        // Gmail compose: Templates button next to Send
     btn_draft: true,                            // Gmail compose: AI Draft button next to Send
@@ -37,7 +37,7 @@ export function defaultPrefs(cfg) {
     claude_key: "",                             // the user's Claude API key for the AI drafter, encrypted (drafter.js); never sent to the extension
     claude_key_hint: "",                        // its last 4 characters, to show which key is saved
     ai_about: "",                               // what the drafter knows about the user (background, what they're after)
-    ai_resume: "",                              // learned from their resume and emails (learn.js); editable
+    ai_resume: "",                              // learned from their resume and emails (drafter-learn.js); editable
     ai_style: "",                               // learned: how they write; editable
     ai_examples: [],                            // learned: up to 3 of their own emails to imitate [{subject, body, status}]
     ai_learned: null,                           // { at, emails, resume } from the last "Learn from my Gmail"

@@ -1,10 +1,10 @@
-// AI drafter, "Learn from my Gmail" (cloudflare/src/learn.js): which emails it
+// AI drafter, "Learn from my Gmail" (cloudflare/src/drafter-learn.js): which emails it
 // reads, how it cleans them, finding the resume, and the Claude call, against a
 // fake Gmail and a fake Claude API on node:sqlite.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 const SRC = new URL("../../cloudflare/src/", import.meta.url).href;
-const L = await import(SRC + "learn.js");
+const L = await import(SRC + "drafter-learn.js");
 const D = await import(SRC + "drafter.js");
 const G = await import(SRC + "google.js");
 const P = await import(SRC + "prefs.js");

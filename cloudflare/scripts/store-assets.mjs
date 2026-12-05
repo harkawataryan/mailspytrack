@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import * as views from "../src/views.js";
-import { markSVG } from "../../brand/mark.js";
+import { markSVG } from "../../brand/logo-mark.js";
 const APP_HOST = new URL(JSON.parse(readFileSync(new URL("../../mailspy.config.json", import.meta.url), "utf8")).app).host;   // shown in the window bar
 
 const here = dirname(fileURLToPath(import.meta.url));

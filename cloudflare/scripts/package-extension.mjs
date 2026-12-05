@@ -1,4 +1,4 @@
-// Builds the Chrome Web Store upload: dist/mailspy-extension-<version>.zip
+// Builds a shareable zip (also the Chrome Web Store upload format): dist/mailspy-extension-<version>.zip
 // containing the extension folder's files at the top level of the zip.
 //
 //   npm run package

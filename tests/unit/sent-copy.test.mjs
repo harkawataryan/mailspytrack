@@ -1,10 +1,10 @@
-// "Hide tracking from my own Sent copy" (cloudflare/src/sentcopy.js) against a fake Gmail, on node:sqlite.
+// "Hide tracking from my own Sent copy" (cloudflare/src/sent-copy.js) against a fake Gmail, on node:sqlite.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 const SRC = new URL("../../cloudflare/src/", import.meta.url).href;
 const G = await import(SRC + "google.js");
-const S = await import(SRC + "sentcopy.js");
-const R = await import(SRC + "retry.js");
+const S = await import(SRC + "sent-copy.js");
+const R = await import(SRC + "auto-try.js");
 
 // The failure cases below log on purpose; keep the output readable.
 const logged = [];

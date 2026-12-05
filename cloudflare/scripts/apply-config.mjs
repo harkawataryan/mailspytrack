@@ -74,7 +74,7 @@ export function applyManifest(m, c) {
   m.optional_host_permissions = ["https://*/*"];
   if (m.action) m.action.default_title = c.name;
   for (const cs of m.content_scripts || []) {
-    if ((cs.js || []).includes("site-link.js")) cs.matches = [`${app}/extension-link*`];
+    if ((cs.js || []).includes("sign-in-link.js")) cs.matches = [`${app}/extension-link*`];
     if (cs.js && !cs.js.includes("site.js")) cs.js = ["site.js", ...cs.js];
   }
   return m;

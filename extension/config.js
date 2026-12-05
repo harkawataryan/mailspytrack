@@ -1,5 +1,5 @@
 // Shared by the popup, the sign-in page and the background worker.
-// (content.js keeps its own copy so it stays a single self-contained file.)
+// (gmail-tracking.js keeps its own copy so it stays a single self-contained file.)
 
 var SERVER = MAILSPY_APP;   // from site.js (mailspy.config.json)
 MAILSPY_READY.then(function () { SERVER = MAILSPY_APP; });   // a different MailSpy server, if chosen

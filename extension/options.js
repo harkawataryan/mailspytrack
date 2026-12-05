@@ -94,7 +94,7 @@ $("form").addEventListener("submit", async (ev) => {
 });
 
 // Sign in with Google: opens MailSpy's Google sign-in in a tab. When it's done,
-// MailSpy's page hands the key to the extension (site-link.js) and this page updates.
+// MailSpy's page hands the key to the extension (sign-in-link.js) and this page updates.
 // On your own server, Chrome first asks to let MailSpy read that one page.
 $("google").addEventListener("click", async () => {
   if (!(await serverFromBox())) return;

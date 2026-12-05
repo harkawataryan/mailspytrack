@@ -10,24 +10,24 @@ import { settings, now, json, html, notFound, redirect, readBody, CORS, esc } fr
 import { sessionUser, apiUser, checkPassword, hashPassword, makeSession, sessionCookie, SESSION_MAX_AGE,
          loginBlocked, noteLoginFailure, newApiKey, newInviteCode } from "./auth.js";
 import { PIXEL_GIF, prepareEmail, recordEvent, markSelfView, markScheduled, runScheduled, placeOf, settledAlerts } from "./tracking.js";
-import { hideTracking, sweepSentCopies } from "./sentcopy.js";
+import { hideTracking, sweepSentCopies } from "./sent-copy.js";
 import { domainsEnabled, ensureDomainSchema, userDomain, userTrackBase, isUserDomain, setDomain, refreshDomain, removeDomain, checkPendingDomains } from "./domains.js";
-import { queueDrafts, listQueue, cancelQueued, editQueued, trackQueuedLinks, sendDue, makeDraft } from "./sendlater.js";
+import { queueDrafts, listQueue, cancelQueued, editQueued, trackQueuedLinks, sendDue, makeDraft } from "./send-later.js";
 import * as views from "./views.js";
 import { prefsFor, prefsFromForm, accountAllowed, trackedAccounts } from "./prefs.js";
 import { findPerson, findRecruiters, liRole } from "./finder.js";
 import { draftEmail, claudeKeyFromForm } from "./drafter.js";
-import { learnProfile } from "./learn.js";
-import { cleanPlan, startRetry, retryByToken, sweepRetries } from "./retry.js";
+import { learnProfile } from "./drafter-learn.js";
+import { cleanPlan, startRetry, retryByToken, sweepRetries } from "./auto-try.js";
 import { googleEnabled, authUrl, makeState, readState, exchangeCode, saveGmail, disconnectGmail, gmailStatus,
          ensureGoogleSchema, labelEmail, sweepLabels, checksFor } from "./google.js";
 import { sweepReplies, refreshReply } from "./replies.js";
 import { loadPeople, loadPerson, groupCompanies, companyNames, PERSONAL } from "./people.js";
 import { listTemplates, getTemplate, saveTemplate, deleteTemplate, markUsed, templatesFor, companyFor } from "./templates.js";
-import { pendingLabels, saveLabels } from "./labels.js";   // older Apps Script labels (kept for anyone still running it)
+import { pendingLabels, saveLabels } from "./gmail-labels.js";   // older Apps Script labels (kept for anyone still running it)
 import { uploadDoc, deleteDoc, docBeat, createLink, deleteLink, recordLinkClick, MAX_PDF_BYTES,
-         saveThumb, thumbResponse, MAX_THUMB_BYTES } from "./docs.js";
-import { readFilters, emailListPage, emailsCsv, emailEventsCsv, docsCsv, linksCsv, DOCS_SQL, LINKS_SQL } from "./lists.js";
+         saveThumb, thumbResponse, MAX_THUMB_BYTES } from "./tracked-docs.js";
+import { readFilters, emailListPage, emailsCsv, emailEventsCsv, docsCsv, linksCsv, DOCS_SQL, LINKS_SQL } from "./email-list.js";
 import { classifyAgent } from "./tracking.js";
 
 // Everything a person has seen happen: email opens/clicks, PDF views, tracked-link clicks.
@@ -388,7 +388,7 @@ async function handle(req, env, ctx) {
         out.retry = true;
       }
       // Gmail sends a few seconds after this; then mark it ✔ in their Sent mail,
-      // and swap their Sent copy for one without the tracking image (sentcopy.js).
+      // and swap their Sent copy for one without the tracking image (sent-copy.js).
       // (Anything missed here is picked up by the scheduled sweep.)
       if (out.id && googleEnabled(cfg)) {
         log(new Promise(r => setTimeout(r, 20000)).then(() => labelEmail(env, cfg, out.id))
@@ -411,7 +411,7 @@ async function handle(req, env, ctx) {
       const out = await uploadDoc(env, tbase, uid, name, await req.arrayBuffer());
       return json(out, out.error ? 400 : 200);
     }
-    // Send later by MailSpy (sendlater.js): queue Gmail drafts, edit them, see the queue
+    // Send later by MailSpy (send-later.js): queue Gmail drafts, edit them, see the queue
     if (path === "/api/sendlater" && method === "GET") return json(await listQueue(db, uid));
     if (path === "/api/sendlater/queue" && method === "POST") {
       const b = await readBody(req);
@@ -441,7 +441,7 @@ async function handle(req, env, ctx) {
       const body = await readBody(req);
       return json({ ok: await markSelfView(db, uid, String(body.token || "")) });
     }
-    // Gmail labels, applied by the user's Apps Script (src/labels.js)
+    // Gmail labels, applied by the user's Apps Script (src/gmail-labels.js)
     if (path === "/api/labels") {
       if (method === "POST") return json({ saved: await saveLabels(db, uid, (await readBody(req)).done) });
       return json({ pending: await pendingLabels(db, uid) });
@@ -523,7 +523,7 @@ async function handle(req, env, ctx) {
   const uid = user.id;
   tbase = (await userTrackBase(env, uid)) || tbase;
 
-  // Emails list: ?q= search, ?status=, ?days=, ?page= (src/lists.js)
+  // Emails list: ?q= search, ?status=, ?days=, ?page= (src/email-list.js)
   if (path === "/" && method === "GET") {
     const filters = readFilters(url.searchParams);
     await ensureGoogleSchema(db);   // replied_at, bounced_at
@@ -641,7 +641,7 @@ async function handle(req, env, ctx) {
   }
 
   // ---- people and companies ----
-  // The Chrome extension, for friends to install (Load unpacked) until it's on the Web Store
+  // The Chrome extension, for friends to install (Load unpacked)
   if (path === "/extension.zip" && method === "GET") {
     return new Response(extensionZip, { headers: {
       "Content-Type": "application/zip",
@@ -983,7 +983,7 @@ export default {
     ctx.waitUntil(sweepLabels(env, cfg).catch(err => console.error("label sweep:", err))
       .then(() => sweepSentCopies(env, cfg)).catch(err => console.error("sent copy sweep:", err)));
     ctx.waitUntil(sweepRetries(env, cfg).catch(err => console.error("auto-try sweep:", err)));
-    // Emails MailSpy sends for you at a set time (sendlater.js)
+    // Emails MailSpy sends for you at a set time (send-later.js)
     ctx.waitUntil(sendDue(env, cfg).catch(err => console.error("send later:", err)));
     // Tracking domains still waiting on their DNS record (domains.js)
     ctx.waitUntil(checkPendingDomains(env).catch(err => console.error("domains:", err)));

@@ -1,9 +1,9 @@
-// Auto-try engine (cloudflare/src/retry.js) against a fake Gmail, on node:sqlite.
+// Auto-try engine (cloudflare/src/auto-try.js) against a fake Gmail, on node:sqlite.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 const SRC = new URL("../../cloudflare/src/", import.meta.url).href;
 const G = await import(SRC + "google.js");
-const R = await import(SRC + "retry.js");
+const R = await import(SRC + "auto-try.js");
 
 let results = [];
 const check = (n, c, d) => { results.push(!!c); console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : "  [" + JSON.stringify(d) + "]")); };

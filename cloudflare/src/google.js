@@ -14,9 +14,9 @@
 //
 // The Gmail refresh token is stored encrypted (AES-GCM, key derived from
 // SESSION_SECRET), and is only ever used to find your sent tracked emails and
-// add or remove these two labels, for auto-try (retry.js), to spot replies in their
+// add or remove these two labels, for auto-try (auto-try.js), to spot replies in their
 // threads from the From/Date headers alone (replies.js), and (if "Hide tracking from my
-// own Sent copy" is on) to replace your Sent copy with one without the tracking image (sentcopy.js).
+// own Sent copy" is on) to replace your Sent copy with one without the tracking image (sent-copy.js).
 
 import { now, randomToken } from "./util.js";
 
@@ -45,8 +45,8 @@ export async function ensureGoogleSchema(db) {
     ["users", "gmail_error", "TEXT"],     // why labelling stopped, if it did
     ["emails", "gmail_msg", "TEXT"],      // the sent message's Gmail id, once found
     ["emails", "gmail_label", "TEXT"],    // label applied: sent | opened | nomatch
-    ["emails", "retry_json", "TEXT"],     // auto-try plan and progress (src/retry.js)
-    ["emails", "sent_clean", "TEXT"],     // tracking taken out of your Sent copy? (src/sentcopy.js)
+    ["emails", "retry_json", "TEXT"],     // auto-try plan and progress (src/auto-try.js)
+    ["emails", "sent_clean", "TEXT"],     // tracking taken out of your Sent copy? (src/sent-copy.js)
     ["emails", "replied_at", "REAL"],     // when the first reply arrived (src/replies.js), NULL = no reply seen
     ["emails", "replied_by", "TEXT"],     // who replied: their name, or their address
     ["emails", "replied_addr", "TEXT"],   // who replied: their address
@@ -287,7 +287,7 @@ export async function labelEmail(env, cfg, emailId) {
       await db.prepare("UPDATE emails SET gmail_msg=NULL WHERE id=?").bind(e.id).run();
       return;
     }
-    // Only if nobody swapped the message meanwhile (sentcopy.js replaces it with a copy).
+    // Only if nobody swapped the message meanwhile (sent-copy.js replaces it with a copy).
     // The conversation id too, so the extension can put ✔ / ✔✔ on the right row in Gmail.
     await db.prepare("UPDATE emails SET gmail_msg=?, gmail_label=?, reply_thread=COALESCE(reply_thread, ?) WHERE id=? AND COALESCE(gmail_msg, '')=?")
       .bind(msg, want, res.threadId || null, e.id, e.gmail_msg || "").run();

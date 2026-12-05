@@ -206,7 +206,8 @@ only their own emails.
 password you set with `npm run setup`. This keeps everything you tracked
 before. From then on you sign in with that email and the same password.
 
-**2. Publish the extension to the Chrome Web Store as Unlisted.**
+**2. (Optional) Publish the extension to the Chrome Web Store as Unlisted.**
+Without this, friends download the extension from their Settings page.
 Everything to paste is in [STORE_LISTING.md](STORE_LISTING.md).
 
 ```powershell

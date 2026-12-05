@@ -21,7 +21,7 @@ import { spawnSync } from "node:child_process";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 
-import { markSVG } from "./mark.js";
+import { markSVG } from "./logo-mark.js";
 export { markSVG };
 
 function inner(svg) { return svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, ""); }

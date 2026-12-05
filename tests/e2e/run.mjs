@@ -51,7 +51,7 @@ for (const f of files) {
   cleanup();
   const init = spawnSync(npx, ["wrangler", "d1", "execute", "mailspy", "--local", "--file=schema.sql"], { cwd: cf, shell: isWin, encoding: "utf8" });
   if (init.status !== 0) { console.error(init.stdout, init.stderr); process.exit(1); }
-  spawnSync(process.execPath, [join(here, "make_dev_vars.cjs"), cf], { stdio: "ignore" });
+  spawnSync(process.execPath, [join(here, "make-dev-vars.cjs"), cf], { stdio: "ignore" });
   // Google sign-in is "configured" with fake values so its pages can be tested.
   appendFileSync(join(cf, ".dev.vars"), 'GOOGLE_CLIENT_ID="cid.apps.googleusercontent.com"\nGOOGLE_CLIENT_SECRET="csecret"\n');
   let worker;

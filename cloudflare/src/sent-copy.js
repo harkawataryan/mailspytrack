@@ -22,9 +22,9 @@
 // inserted goes back to Trash. Tracked links in the copy stay as they are:
 // clicking one yourself still counts as a click.
 //
-// Not while auto-try is still watching for a bounce (retry.js resends from the
+// Not while auto-try is still watching for a bounce (auto-try.js resends from the
 // Sent copy's raw message, which needs the image): the scheduled sweep does it
-// once that's over. If a late bounce turns up after the swap, retry.js resends
+// once that's over. If a late bounce turns up after the swap, auto-try.js resends
 // from the original (still readable in Trash) and trashes the copy too.
 //
 // Progress is kept in emails.sent_clean, so an interrupted run (a Worker can be
@@ -92,7 +92,7 @@ function splitEntity(entity, NL) {
 }
 
 // Rewrite the text parts of an entity with strip(text, type); null if nothing changed.
-// types: which parts (text/html by default; sendlater.js also edits text/plain).
+// types: which parts (text/html by default; send-later.js also edits text/plain).
 export function rewrite(entity, NL, strip, depth = 0, types = ["text/html"]) {
   const [head, sep, body] = splitEntity(entity, NL);
   if (body === null || depth > 12) return null;

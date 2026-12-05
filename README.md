@@ -31,7 +31,7 @@ You can also queue Gmail drafts to send at a set time and edit them before they 
 
 The extension adds tracking to Gmail on the web.
 
-1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/mailspy-email-tracking-fo/dofghebhjogkhipgjkhnomhmaiplgdgi). For development, go to `chrome://extensions`, turn on Developer mode, click Load unpacked and select the `extension/` folder.
+1. Download it from **Settings → Chrome extension** on your MailSpy dashboard and unzip it. Go to `chrome://extensions`, turn on Developer mode, click Load unpacked and select the unzipped folder. For development, select this repo's `extension/` folder instead.
 2. Click the MailSpy icon and sign in with your MailSpy account. If you run your own copy, first open "Use a different MailSpy server" on the sign-in page and enter your server's address.
 3. Write an email in Gmail and hit Send. The extension registers the email with your server and adds the pixel and tracked links before it goes out. The popup shows your live activity, and desktop notifications fire on each open.
 

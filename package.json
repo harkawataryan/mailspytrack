@@ -1,5 +1,5 @@
 {
-  "name": "mailspy",
+  "name": "mailspytracker",
   "private": true,
   "description": "Shortcuts so the Cloudflare commands also work from this folder.",
   "scripts": {

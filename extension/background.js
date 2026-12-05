@@ -138,7 +138,7 @@ async function poll() {
 async function reattach() {
   try {
     for (const t of await chrome.tabs.query({ url: GMAIL })) {
-      try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["site.js", "content.js", "gmail-button.js", "finder-ui.js", "gmail-compose.js", "gmail-checks.js"] }); } catch (e) {}
+      try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["site.js", "gmail-tracking.js", "gmail-button.js", "finder-ui.js", "gmail-compose.js", "gmail-checks.js"] }); } catch (e) {}
     }
   } catch (e) {}
 }
@@ -181,7 +181,7 @@ async function registerSiteLink() {
   try { await chrome.scripting.unregisterContentScripts({ ids: [id] }); } catch (e) {}
   if (MAILSPY_APP === MAILSPY_DEFAULT_APP) return false;
   if (!(await chrome.permissions.contains({ origins: [MAILSPY_APP + "/*"] }))) return false;
-  await chrome.scripting.registerContentScripts([{ id, matches: [MAILSPY_APP + "/extension-link*"], js: ["site.js", "site-link.js"], runAt: "document_end" }]);
+  await chrome.scripting.registerContentScripts([{ id, matches: [MAILSPY_APP + "/extension-link*"], js: ["site.js", "sign-in-link.js"], runAt: "document_end" }]);
   return true;
 }
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {

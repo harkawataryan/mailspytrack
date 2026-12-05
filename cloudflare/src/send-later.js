@@ -19,9 +19,9 @@
 
 import { now, shortCode, randomToken } from "./util.js";
 import { ensureGoogleSchema, accessToken, gmail } from "./google.js";
-import { rewrite, b64urlToBin, binToB64url } from "./sentcopy.js";
+import { rewrite, b64urlToBin, binToB64url } from "./sent-copy.js";
 import { alertStmt } from "./tracking.js";
-import { cleanPlan, startRetry } from "./retry.js";
+import { cleanPlan, startRetry } from "./auto-try.js";
 
 const PER_RUN = 20;          // drafts sent per scheduled run (Cloudflare allows ~50 subrequests)
 const STALE = 600;           // a "sending" claim older than this was interrupted
@@ -188,7 +188,7 @@ async function trackDraft(env, token, uid, base, r) {
 // separate "track links" step was forgotten. That costs Gmail calls, so at most
 // PER_QUEUE addresses per request; the rest come back as errors to send again.
 // tries: { "<address>": { cands: [that address, next guess, ...], name } } turns on
-// auto-try (retry.js) for that draft: if it bounces, the next guess gets the same email.
+// auto-try (auto-try.js) for that draft: if it bounces, the next guess gets the same email.
 const PER_QUEUE = 10;
 export async function queueDrafts(env, cfg, uid, to, at, base, tries = {}) {
   await ensureSendSchema(env.DB);

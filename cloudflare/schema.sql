@@ -21,8 +21,8 @@ CREATE TABLE IF NOT EXISTS emails (
   -- Gmail columns (also added on first use by ensureGoogleSchema in src/google.js)
   gmail_msg     TEXT,     -- the sent message's Gmail id, once found
   gmail_label   TEXT,     -- label applied: sent | opened | nomatch
-  retry_json    TEXT,     -- auto-try plan and progress (src/retry.js)
-  sent_clean    TEXT,      -- tracking taken out of your own Sent copy: NULL | work:… | copy:… | err:n | done | none | big | failed (src/sentcopy.js)
+  retry_json    TEXT,     -- auto-try plan and progress (src/auto-try.js)
+  sent_clean    TEXT,      -- tracking taken out of your own Sent copy: NULL | work:… | copy:… | err:n | done | none | big | failed (src/sent-copy.js)
   -- replies, spotted in the sent message's Gmail thread (src/replies.js; also added on first use)
   replied_at    REAL,     -- when the first reply arrived; NULL = no reply seen
   replied_by    TEXT,     -- who replied: their name, or their address

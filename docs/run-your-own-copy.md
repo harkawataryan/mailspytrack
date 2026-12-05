@@ -99,7 +99,7 @@ domain** and add one DNS record. See [own-tracking-domain.md](own-tracking-domai
 ## Getting updates from the original
 
 ```
-git remote add upstream https://github.com/harkawataryan/mailspy.git
+git remote add upstream https://github.com/harkawataryan/mailspytracker.git
 git pull upstream main
 npm --prefix cloudflare run configure
 ```

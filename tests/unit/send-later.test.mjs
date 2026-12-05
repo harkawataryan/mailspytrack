@@ -1,9 +1,9 @@
-// Send later by MailSpy (cloudflare/src/sendlater.js): queue Gmail drafts, edit
+// Send later by MailSpy (cloudflare/src/send-later.js): queue Gmail drafts, edit
 // their text through the API, and send them when due, against a fake Gmail.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 const SRC = new URL("../../cloudflare/src/", import.meta.url).href;
-const SL = await import(SRC + "sendlater.js");
+const SL = await import(SRC + "send-later.js");
 const G = await import(SRC + "google.js");
 
 let results = [];

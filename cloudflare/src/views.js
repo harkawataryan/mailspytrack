@@ -4,9 +4,9 @@
 
 import { esc, ago, now } from "./util.js";
 import { classifyAgent, placeOf } from "./tracking.js";
-import { markSVG } from "../../brand/mark.js";
+import { markSVG } from "../../brand/logo-mark.js";
 import { NOTIFY_KINDS } from "./prefs.js";
-import { STATUSES, RANGES, SORTS, PAGE_SIZE, filterQuery } from "./lists.js";
+import { STATUSES, RANGES, SORTS, PAGE_SIZE, filterQuery } from "./email-list.js";
 import { OPEN_PATTERN_JS } from "./people.js";
 
 const MARK = markSVG("mk");
@@ -1025,7 +1025,7 @@ export function adminPage({ user, base, users, invites, notice = "", created = n
   return shell("Admin", body, "Admin", user);
 }
 
-// Emails MailSpy will send itself (sendlater.js): Gmail drafts it sends at a set time.
+// Emails MailSpy will send itself (send-later.js): Gmail drafts it sends at a set time.
 export function sendLaterPage({ user, items }) {
   const label = { queued: "Waiting", sending: "Sending…", sent: "Sent", failed: "Failed", cancelled: "Cancelled" };
   const waiting = items.filter(i => i.state === "queued");

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MailSpy: Email Tracking for Gmail",
-  "version": "1.1.39",
+  "version": "1.1.40",
   "description": "See when your Gmail emails are opened and links are clicked. Private, invite-only email tracking.",
   "homepage_url": "https://mailspy.aryanh.dev/privacy",
   "permissions": [
@@ -42,7 +42,7 @@
       ],
       "js": [
         "site.js",
-        "content.js",
+        "gmail-tracking.js",
         "gmail-button.js",
         "finder-ui.js",
         "gmail-compose.js",
@@ -56,7 +56,7 @@
       ],
       "js": [
         "site.js",
-        "site-link.js"
+        "sign-in-link.js"
       ],
       "run_at": "document_end"
     }

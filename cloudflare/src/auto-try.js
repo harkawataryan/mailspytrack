@@ -196,7 +196,7 @@ export async function advanceRetry(env, cfg, emailId) {
       await gmail(token, `/messages/${failedCopy}/trash`, { method: "POST" }).catch(() => {});
       await gmail(token, `/messages/${found.bounce.id}/trash`, { method: "POST" }).catch(() => {});
       // A late bounce after the Sent copy was swapped for one without tracking
-      // (sentcopy.js): r.msg is the original (resent from above, it still has the
+      // (sent-copy.js): r.msg is the original (resent from above, it still has the
       // tracking image), and the tracking-free copy goes to Trash with it.
       if (e.sent_clean === "done" && e.gmail_msg && e.gmail_msg !== failedCopy) {
         await gmail(token, `/messages/${e.gmail_msg}/trash`, { method: "POST" }).catch(() => {});

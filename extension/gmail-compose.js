@@ -1,7 +1,7 @@
 // MailSpy additions to Gmail compose windows:
 //   * attached PDFs: a Tracked / Not tracked switch on each PDF chip; tracked
 //     PDFs are sent as attachment-style tiles that report opens (convertPdfs,
-//     called by content.js on Send),
+//     called by gmail-tracking.js on Send),
 //   * a Templates button next to Send,
 //   * a Draft button next to it that writes or polishes the email with AI,
 //   * a Find link next to Cc / Bcc,
@@ -299,7 +299,7 @@
     b.innerHTML = EYE + "<span>" + esc(text) + "</span>";
   }
 
-  // Called by content.js when you press Send (or schedule): swap every tracked
+  // Called by gmail-tracking.js when you press Send (or schedule): swap every tracked
   // PDF in this compose window for a tracked tile. Anything that can't be
   // tracked is left as a normal attachment, so sending never fails because of this.
   async function convertPdfs(root) {
@@ -1044,9 +1044,9 @@
   // ------------------------------------------------------------ auto-try
   // From the finder: "Try the top N until one works". The best guess becomes
   // the recipient, and a small "↻ Try N" pill sits next to Send (click it to
-  // change N, see the order, or turn it off). On Send, content.js passes the
+  // change N, see the order, or turn it off). On Send, gmail-tracking.js passes the
   // plan to MailSpy, which sends to the next address each time one bounces
-  // (src/retry.js). A small note bottom-left shows how it's going.
+  // (src/auto-try.js). A small note bottom-left shows how it's going.
   var plans = new Map();   // compose root -> { cands, name, cap }
 
   var TRY_CSS = `
@@ -1121,7 +1121,7 @@
     return out;
   }
 
-  // For content.js at Send: the plan, if it still fits (one recipient: the first guess).
+  // For gmail-tracking.js at Send: the plan, if it still fits (one recipient: the first guess).
   function retryPlan(el) {
     var root = rootOfPlan(el);
     var plan = root && plans.get(root);
@@ -1203,7 +1203,7 @@
           "If " + plan.cands[0] + " bounces, MailSpy sends it to the next one. You'll get a notification.", "ok");
     t.close(10000);
   }
-  // A short note in the corner (content.js: email sent untracked from another account).
+  // A short note in the corner (gmail-tracking.js: email sent untracked from another account).
   window.__mailspyCompose.notice = function (line, sub) {
     var t = toast(); t.set(line, sub || ""); t.close(10000);
   };
@@ -1228,7 +1228,7 @@
   // Links are left alone unless you choose to track them. Hover a link in the
   // email (or put the cursor in it, or add a new one) and a small "Track clicks"
   // switch appears above it. Your choice is kept on the link as
-  // data-mailspy-track="1" / "0"; content.js reads it and removes it on Send.
+  // data-mailspy-track="1" / "0"; gmail-tracking.js reads it and removes it on Send.
   // With "Track every link" on in Settings, links start switched on instead.
   var MARK_ATTR = "data-mailspy-track";
   var OURS = [SERVER, MAILSPY_TRACK];

@@ -18,7 +18,7 @@ export function settings(env) {
     baseUrl: String(env.BASE_URL || "").replace(/\/+$/, ""),
     trackUrl: String(env.TRACK_URL || "").replace(/\/+$/, ""),   // short-link address used in emails
     trackHome: String(env.TRACK_HOME || ""),                     // "home" link on that address's front page
-    extensionUrl: String(env.EXTENSION_URL || ""),   // Chrome Web Store link, once published
+    extensionUrl: String(env.EXTENSION_URL || ""),   // Chrome Web Store link, if there is one (empty: Settings offers the download)
     contactEmail: String(env.CONTACT_EMAIL || ""),   // shown in the privacy policy
     googleClientId: env.GOOGLE_CLIENT_ID || "",           // Sign in with Google + Gmail labels (optional)
     googleClientSecret: env.GOOGLE_CLIENT_SECRET || "",
